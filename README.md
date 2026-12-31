@@ -11,6 +11,7 @@
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/OmiJod/fixtype?color=ff8a65" /></a>
 
   <br /><br />
+  <p><a href="https://omijod.github.io/fixtype/"><strong>Try it in your browser</strong></a> · <a href="https://github.com/OmiJod/fixtype/releases">Download</a> · <a href="https://omijod.github.io/fixtype/#video">Watch the video</a></p>
   <img src="docs/popup.png" width="460" alt="The FixType popup showing Professional, Casual, Social and Polite versions of a message, each with a Replace button" />
 </div>
 

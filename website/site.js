@@ -1,7 +1,6 @@
-// Two things to change at launch:
 const SETTINGS = {
-  /** Set to true once https://github.com/OmiJod/fixtype is public. */
-  repoPublic: false,
+  /** Set to false if https://github.com/OmiJod/fixtype is private, to skip its numbers. */
+  repoPublic: true,
   /** The code from GoatCounter: for "mycode.goatcounter.com" write "mycode". */
   goatcounter: "fixtype",
 };

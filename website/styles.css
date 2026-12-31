@@ -72,14 +72,6 @@ button:hover, .btn:hover { border-color: var(--soft); }
 .primary { border-color: var(--main); background: var(--main); color: var(--on-main); font-weight: 600; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* Something the owner still has to provide. Search for "todo" before publishing. */
-.todo {
-  padding: 12px 16px;
-  border: 2px dashed var(--squiggle);
-  border-radius: 9px;
-  font-size: 15px;
-}
-
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-block: 20px; }
 .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; text-decoration: none; }
 nav { display: flex; gap: 22px; font-size: 15px; }
