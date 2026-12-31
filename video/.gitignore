@@ -1,0 +1,7 @@
+# Working files the tools make
+composition/snapshots/
+composition/assets/soundtrack.wav
+composition/renders/
+composition/.hyperframes/
+frames/
+*.draft.mp4

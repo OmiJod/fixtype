@@ -1,0 +1,1 @@
+I made FixType. Select a messy message, press Ctrl+Alt+R, and swap it for a better one without leaving the app you're in. Free and open source, for Windows.
