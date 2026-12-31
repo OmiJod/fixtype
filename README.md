@@ -6,7 +6,7 @@
 
   <a href="https://github.com/OmiJod/fixtype/releases"><img alt="Latest version" src="https://img.shields.io/github/v/release/OmiJod/fixtype?color=ff8a65" /></a>
   <a href="https://github.com/OmiJod/fixtype/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/OmiJod/fixtype/total?color=ff8a65" /></a>
-  <a href="https://github.com/OmiJod/fixtype/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/OmiJod/fixtype?style=flat&color=ff8a65" /></a>
+  <a href="https://github.com/OmiJod/fixtype"><img alt="Stars" src="https://img.shields.io/github/stars/OmiJod/fixtype?style=flat&color=ff8a65" /></a>
   <a href="https://github.com/OmiJod/fixtype/commits/main"><img alt="Last update" src="https://img.shields.io/github/last-commit/OmiJod/fixtype?color=ff8a65" /></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/OmiJod/fixtype?color=ff8a65" /></a>
 
