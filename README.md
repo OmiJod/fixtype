@@ -1,10 +1,27 @@
-# FixType
+<div align="center">
+  <img src="src-tauri/icons/128x128.png" width="96" alt="" />
+  <h1>FixType</h1>
+  <p><strong>Fix your grammar or change your tone, right where you're typing on Windows.</strong></p>
+  <p>Select text. Press a hotkey. Pick the version you like. Done.</p>
 
-Fix the grammar or change the tone of text wherever you're typing on Windows.
-Select it, press a hotkey, pick the version you like, and it replaces your text
-right there. No website, no copying back and forth.
+  <a href="https://github.com/OmiJod/fixtype/releases"><img alt="Latest version" src="https://img.shields.io/github/v/release/OmiJod/fixtype?color=ff8a65" /></a>
+  <a href="https://github.com/OmiJod/fixtype/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/OmiJod/fixtype/total?color=ff8a65" /></a>
+  <a href="https://github.com/OmiJod/fixtype/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/OmiJod/fixtype?style=flat&color=ff8a65" /></a>
+  <a href="https://github.com/OmiJod/fixtype/commits/main"><img alt="Last update" src="https://img.shields.io/github/last-commit/OmiJod/fixtype?color=ff8a65" /></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/OmiJod/fixtype?color=ff8a65" /></a>
 
-![The FixType popup showing Professional, Casual, Social and Polite versions of a message, each with a Replace button](docs/popup.png)
+  <br /><br />
+  <img src="docs/popup.png" width="460" alt="The FixType popup showing Professional, Casual, Social and Polite versions of a message, each with a Replace button" />
+</div>
+
+## Why FixType
+
+- **Works where you type.** Discord, your browser, Word and almost any other app.
+- **Every style at once.** Compare Professional, Casual, Social and Polite, then choose.
+- **Replaces the text for you.** No website, no copying back and forth.
+- **Never sends your message.** It swaps the text and leaves pressing Enter to you.
+- **Your own AI.** Use a Google Gemini key, or Ollama on your own PC.
+- **Small.** The installer is about 2 MB.
 
 FixType is free and open source. It uses your own AI key, so there is no account
 and no subscription.
@@ -24,7 +41,7 @@ your clipboard and tells you to press Ctrl+V.
 
 ## Install
 
-Download the installer from the Releases page and run it. It installs for your
+Download the installer from the [Releases page](https://github.com/OmiJod/fixtype/releases) and run it. It installs for your
 Windows account only and doesn't need administrator rights. It asks you to accept the
 [terms](src-tauri/installer/terms.txt) first.
 
