@@ -18,3 +18,17 @@ all tests worked. The tool recorded 14 rounds: 7 replaced, 4 held back safely
 Not confirmed one by one yet: Notepad, browser, Word, VS Code with nothing
 selected, Windows Terminal, and an app running as administrator. The final
 checks cover them.
+
+## The real popup in Discord, with a stand-in AI (2026-12-31)
+
+The owner ran the app against `scripts/fake-ai.mjs` and reported that all six
+checks worked.
+
+| Check | Result |
+|---|---|
+| Replace swaps the text and sends nothing | Works |
+| Popup has keyboard focus, and Esc closes it | Works |
+| Holding Enter on Replace does not send the message | Works |
+| Changing channel before Replace | Held back, notice shown |
+| Pressing the hotkey again starts fresh | Works |
+| Copy | Works |
