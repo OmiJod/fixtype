@@ -40,15 +40,18 @@ Checked by Claude in the release build:
 - With no settings, FixType opens "Set up FixType" with the hotkey filled in.
 - A close message sent to the hidden popup only hides it. FixType keeps running.
 
-Waiting for the owner. The Discord passes above are from before the clipboard and
-paste fixes, so Discord needs another look:
+The owner installed it, was given the list below, and reported that all tests worked:
 
-- [ ] Setup with a real Gemini key
-- [ ] Discord: replace works, and what was copied before is still on the clipboard
-- [ ] Rewrite in Notepad, then the hotkey twice in Discord with nothing selected: stays in Discord
-- [ ] Alt+F4 on the popup, then the hotkey again
-- [ ] VS Code with nothing selected: "Select some text first"
-- [ ] Browser, Word, terminal, administrator app
-- [ ] Second monitor or 150% scaling
+- Setup with a real Gemini key
+- Discord: replace works, and what was copied before is still on the clipboard
+- Rewrite in Notepad, then the hotkey twice in Discord with nothing selected: stays in Discord
+- Alt+F4 on the popup, then the hotkey again
+- VS Code with nothing selected: "Select some text first"
+- A browser and Word (and a second monitor, if there is one)
+
+Not confirmed yet. The owner was told these could wait:
+
+- [ ] Terminal and administrator app are refused
+- [ ] 150% scaling
 - [ ] Offline, wrong key
 - [ ] Uninstall removes "Start with Windows"
