@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The page may only talk to GitHub (public numbers) and GoatCounter (visit count). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' https://*.goatcounter.com; media-src 'self'; connect-src https://api.github.com https://*.goatcounter.com; base-uri 'none'; form-action 'none'" />
+    <title>FixType: fix your grammar right where you're typing</title>
+    <meta name="description" content="A free Windows app that fixes your grammar or changes your tone in almost any app. Select text, press a hotkey and pick the version you like." />
+    <meta property="og:title" content="FixType" />
+    <meta property="og:description" content="Fix your grammar or change your tone, right where you're typing on Windows." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="top wrap">
+      <a class="brand" href="#main"><img src="icon.png" width="36" height="36" alt="" />FixType</a>
+      <nav aria-label="Page sections">
+        <a href="#try">Try it</a>
+        <a href="#how">How it works</a>
+        <a href="#about">About me</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <h1>
+          <span class="draft" aria-hidden="true">Fix <u>ur</u> <u>grammer</u> or change <u>youre</u> tone, <u>rite</u> where <u>your</u> typing</span>
+          <span class="final">Fix your grammar or change your tone, right where you're typing.</span>
+        </h1>
+        <p class="lead">
+          FixType is a free app for Windows. Select text in almost any app, press
+          <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>, and replace it with the version you like.
+        </p>
+        <div class="buttons">
+          <a class="btn primary" href="https://github.com/OmiJod/fixtype/releases">Download for Windows</a>
+          <a class="btn" href="https://github.com/OmiJod/fixtype">View on GitHub</a>
+        </div>
+        <p class="soft">Open source. The installer is about 2 MB.</p>
+        <p class="todo">Preview note: these two buttons start working when the GitHub project is public.</p>
+      </section>
+
+      <section id="try" class="band" aria-labelledby="try-title">
+        <div class="wrap">
+          <h2 id="try-title">Try it before you install</h2>
+          <p class="intro">
+            This is a pretend chat with ready-made messages and results, written as examples. No AI
+            is running here, and nothing you do in it is sent anywhere.
+          </p>
+
+          <div class="window">
+            <div class="chats" role="group" aria-label="Choose an example chat"></div>
+            <div class="chat">
+              <h3 id="chat-name"></h3>
+              <ul id="messages"></ul>
+              <div class="composer">
+                <label for="box">Your message, not sent yet</label>
+                <div class="field">
+                  <p id="mirror" aria-hidden="true"></p>
+                  <textarea id="box" readonly rows="1" spellcheck="false" aria-describedby="coach-text"></textarea>
+                </div>
+                <div id="popup" class="popup" role="dialog" aria-label="FixType" hidden>
+                  <div class="popup-top">
+                    <button type="button" class="choice" data-action="fix" aria-pressed="false">Fix grammar</button>
+                    <button type="button" class="choice" data-action="style" aria-pressed="false">Writing style</button>
+                    <button type="button" id="close" aria-label="Close">✕</button>
+                  </div>
+                  <p id="loading" hidden>Rewriting…</p>
+                  <ul id="results" hidden></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="coach">
+            <p id="coach-text" role="status">The demo needs JavaScript, which is switched off in this browser.</p>
+            <div id="coach-buttons" class="buttons"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="video wrap" aria-label="Launch video">
+        <video controls playsinline preload="metadata" src="launch.mp4" poster="launch.jpg" width="1920" height="1080" aria-label="A 25-second video with no speech: a messy chat message is selected, rewritten in four styles and replaced with the polite one."></video>
+      </section>
+
+      <section id="how" class="wrap how">
+        <div>
+          <h2>How it works</h2>
+          <ol>
+            <li>Select text in Discord, your browser, Word or almost any other app.</li>
+            <li>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>. A small window opens.</li>
+            <li>Choose <strong>Fix grammar</strong> for one corrected version, or <strong>Writing style</strong> for four versions together.</li>
+            <li>Press <strong>Replace</strong> on the one you want. <kbd>Ctrl</kbd>+<kbd>Z</kbd> usually undoes it.</li>
+          </ol>
+          <p>
+            FixType never presses Enter, so sending is always up to you. If your text is no longer
+            selected, for example because you opened another chat, it doesn't paste. It puts the new
+            text on your clipboard instead.
+          </p>
+        </div>
+
+        <div>
+          <h2>What you need</h2>
+          <p>
+            A Windows PC and your own AI, usually one of these two. There is no FixType account or
+            subscription.
+          </p>
+          <div class="ai">
+            <h3>Google Gemini, with your own key</h3>
+            <p>
+              FixType's setup window takes you to Google to create a free key. Google limits how much
+              you can use for free each day.
+            </p>
+            <p class="warning">
+              With the free tier, Google may use your text to improve its products, and people may
+              review it. Don't use it on private or sensitive text. You must be 18 or older. Read the
+              <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> before you start.
+            </p>
+          </div>
+          <div class="ai">
+            <h3>Ollama, on your own PC</h3>
+            <p>
+              Install <a href="https://ollama.com">Ollama</a> and download a model. Your text stays
+              on your PC.
+            </p>
+          </div>
+          <p class="soft ai">Other services that copy OpenAI's API work too, if their address starts with https.</p>
+        </div>
+
+        <div class="know">
+          <h2>Good to know before you download</h2>
+          <ul>
+            <li>Your text is sent only when you choose Fix grammar or Writing style, and only to the AI you set up. FixType has no server, tracking or history.</li>
+            <li>Windows may warn about an "unknown publisher", because FixType isn't signed with a paid certificate.</li>
+            <li>It installs for your Windows account only and doesn't need administrator rights.</li>
+            <li>It handles up to 5,000 characters at a time. Bold, colours and links are lost in the text you replace.</li>
+            <li>It doesn't work in terminals or in apps running as administrator. Don't press the hotkey in a terminal inside another app, such as VS Code, because it can stop a running program.</li>
+          </ul>
+          <p><a href="https://github.com/OmiJod/fixtype#limits">See all the limits on GitHub</a></p>
+        </div>
+      </section>
+
+      <section id="about" class="wrap about">
+        <div>
+          <h2>About me</h2>
+          <p>
+            Hi, I'm Nullvalue. I've spent more than five years writing Lua scripts for FiveM game
+            servers, and I share many of them on GitHub. FixType is my free app for fixing your
+            writing without leaving the app you're in.
+          </p>
+          <p>
+            See <a href="https://github.com/OmiJod">my projects on GitHub</a>, or find me on Discord
+            as <strong>_nullvalue</strong>.
+          </p>
+        </div>
+        <div>
+          <h2>Support FixType</h2>
+          <p>FixType is free. If it helps you, you can buy me a coffee.</p>
+          <p><a class="btn primary" href="https://buymeacoffee.com/nullvalue">Donate on Buy Me a Coffee</a></p>
+        </div>
+      </section>
+
+      <section id="stats" class="wrap" hidden>
+        <h2>FixType so far</h2>
+        <p class="todo">Preview note: real numbers for visits, downloads, stars, forks and the last update appear here after launch. Any number that can't be loaded stays hidden.</p>
+        <dl>
+          <div hidden><dt>Website visits</dt><dd data-stat="visits"></dd></div>
+          <div hidden><dt>Downloads</dt><dd data-stat="downloads"></dd></div>
+          <div hidden><dt>Stars on GitHub</dt><dd data-stat="stars"></dd></div>
+          <div hidden><dt>Forks</dt><dd data-stat="forks"></dd></div>
+          <div hidden><dt>Last update</dt><dd data-stat="updated"></dd></div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>FixType is open source under the <a href="https://github.com/OmiJod/fixtype/blob/main/LICENSE">MIT licence</a>.</p>
+      <p id="counting" hidden>
+        This page counts visits with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>,
+        which uses no cookies. The other numbers come from GitHub.
+      </p>
+    </footer>
+  </body>
+</html>
