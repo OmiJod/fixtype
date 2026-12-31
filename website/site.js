@@ -90,8 +90,13 @@ function startDemo() {
     coach(
       "Replaced. FixType never presses Enter, so sending is up to you.",
       ["Undo", undo],
-      ["Try the next chat", () => openChat(CHATS[(CHATS.indexOf(chat) + 1) % CHATS.length])],
+      ["Try the next chat", nextChat],
     );
+  }
+
+  function nextChat() {
+    openChat(CHATS[(CHATS.indexOf(chat) + 1) % CHATS.length]);
+    box.focus();
   }
 
   function selectAll() {
