@@ -5,7 +5,7 @@ use crate::session::Sessions;
 use crate::setup::{self, Draft, SettingsView, TestResult};
 use crate::{Config, hotkey, secret, windows};
 use fixtype_ai::{Action, GEMINI_BASE, Rewrite, Style};
-use fixtype_selection::{Desktop, ReplaceOutcome, WinDesktop, capture, replace};
+use fixtype_selection::{Desktop, ReplaceOutcome, WinDesktop, WindowKind, capture, replace};
 use serde::Serialize;
 use std::sync::Mutex;
 use std::time::Duration;
@@ -37,16 +37,20 @@ pub fn on_hotkey(app: &AppHandle) {
             return;
         }
         let sessions = app.state::<Sessions>();
-        let popup_in_front = app
-            .get_webview_window(windows::POPUP)
-            .is_some_and(|popup| popup.is_focused().unwrap_or(false));
-        let behind = sessions.last_window().filter(|_| popup_in_front);
+        let popup = windows::popup_id(&app);
+        let last = sessions.last_window();
         let id = sessions.begin();
         // Read the selection before showing the popup, which takes focus.
-        let Some(result) = on_desktop(move |d| capture(d, behind)).await else {
+        let read = on_desktop(move |d| {
+            let front = d.foreground();
+            let behind = last.filter(|_| front == popup);
+            let target = front.filter(|w| d.kind(*w) != WindowKind::Own).or(behind);
+            (target, capture(d, behind))
+        });
+        let Some((target, result)) = read.await else {
             return;
         };
-        sessions.captured(id, result);
+        sessions.captured(id, target, result);
         if sessions.state().0 == id {
             windows::announce_session(&app);
         }
@@ -112,7 +116,9 @@ pub async fn replace_with(
         }
         Some(Err(_)) | None => {
             sessions.replace_failed(session);
-            windows::show_popup_again(&app);
+            if sessions.state().0 == session {
+                windows::show_popup_again(&app);
+            }
             return Err(Problem::ClipboardBusy.into());
         }
     }
@@ -138,18 +144,17 @@ pub async fn fit_popup(app: AppHandle, height: f64) {
 }
 
 #[tauri::command]
-pub async fn close_popup(app: AppHandle, sessions: State<'_, Sessions>) -> Result<(), ()> {
+pub async fn close_popup(app: AppHandle) {
+    let sessions = app.state::<Sessions>();
     let session = sessions.state().0;
     sessions.close(session);
     hide_popup_when_keys_are_up(&app, session).await;
-    Ok(())
 }
 
 #[tauri::command]
-pub async fn open_settings(app: AppHandle, sessions: State<'_, Sessions>) -> Result<(), ()> {
-    close_popup(app.clone(), sessions).await?;
+pub async fn open_settings(app: AppHandle) {
+    close_popup(app.clone()).await;
     windows::open_settings(&app);
-    Ok(())
 }
 
 #[tauri::command]

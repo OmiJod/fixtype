@@ -45,7 +45,7 @@ const type = (id: string, value: string) => {
 
 async function open(view: SettingsView) {
   calls = [];
-  testAnswer = async () => ({ models: ["a", "b"], chosen: "b" });
+  testAnswer = async () => ({ models: ["a", "b"], chosen: "b", problem: null });
   saveAnswer = async () => {};
   mockIPC((cmd, args) => {
     calls.push({ cmd, args: args as { draft?: Draft } });
@@ -85,7 +85,7 @@ test("saving needs a successful test", async () => {
   await click("test");
   expect($("test-result").textContent).toBe("Your API key didn't work");
   expect(save().disabled).toBe(true);
-  testAnswer = async () => ({ models: ["a", "b"], chosen: "b" });
+  testAnswer = async () => ({ models: ["a", "b"], chosen: "b", problem: null });
   await click("test");
   expect($("test-result").textContent).toBe("It works.");
   expect(input("model").value).toBe("b");
@@ -112,7 +112,7 @@ test("a late test result for an old key is ignored", async () => {
   type("gemini-key", "key");
   await click("test");
   type("gemini-key", "different");
-  finish({ models: ["a"], chosen: "a" });
+  finish({ models: ["a"], chosen: "a", problem: null });
   await settle();
   expect(save().disabled).toBe(true);
 });
@@ -173,4 +173,39 @@ test("shows save errors and startup problems", async () => {
   };
   await click("save");
   expect($("save-result").textContent).toBe("Still taken");
+});
+
+test("a used-up model can be swapped for another one", async () => {
+  await open(ready);
+  const problem = { message: "You've hit the limit", action: "settings" as const };
+  testAnswer = async () => ({ models: ["a", "b"], chosen: "a", problem });
+  await click("test");
+  expect($("test-result").textContent).toBe("You've hit the limit");
+  expect([...$<HTMLSelectElement>("model").options].map((o) => o.value)).toEqual(["a", "b"]);
+  expect(save().disabled).toBe(true);
+  $<HTMLSelectElement>("model").value = "b";
+  $("model").dispatchEvent(new Event("change"));
+  testAnswer = async () => ({ models: ["a", "b"], chosen: "b", problem: null });
+  await click("test");
+  expect(drafts("test_connection").at(-1)!.settings.model).toBe("b");
+  expect(save().disabled).toBe(false);
+});
+
+test("an untested model can't be saved", async () => {
+  await open(ready);
+  await click("test");
+  expect(save().disabled).toBe(false);
+  $<HTMLSelectElement>("model").value = "a";
+  $("model").dispatchEvent(new Event("change"));
+  expect(save().disabled).toBe(true);
+});
+
+test("saving gemini forgets an unsaved address for another ai", async () => {
+  await open({ ...ready, has_other_key: true });
+  await click("switch");
+  type("address", "https://new.example/v1");
+  await click("switch");
+  await click("save");
+  await click("switch");
+  expect(input("other-key").placeholder).toBe("");
 });

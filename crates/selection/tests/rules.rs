@@ -21,6 +21,12 @@ struct FakeDesktop {
     seq: Cell<u32>,
     user_copies_after_paste: Option<String>,
     front_after_write: Option<WindowId>,
+    front_after_key_wait: Option<WindowId>,
+    stuck_after_paste: bool,
+    /// How long the app takes to read the clipboard after Ctrl+V.
+    paste_delay: Duration,
+    paste_due: Cell<Option<Duration>>,
+    clock: Cell<Duration>,
     pasted: RefCell<Vec<String>>,
     log: RefCell<Vec<&'static str>>,
 }
@@ -38,6 +44,11 @@ impl FakeDesktop {
             seq: Cell::new(1),
             user_copies_after_paste: None,
             front_after_write: None,
+            front_after_key_wait: None,
+            stuck_after_paste: false,
+            paste_delay: Duration::ZERO,
+            paste_due: Cell::new(None),
+            clock: Cell::new(Duration::ZERO),
             pasted: RefCell::new(vec![]),
             log: RefCell::new(vec![]),
         }
@@ -51,6 +62,16 @@ impl FakeDesktop {
     fn set_clipboard(&self, text: Option<String>) {
         *self.clipboard.borrow_mut() = text;
         self.seq.set(self.seq.get() + 1);
+    }
+    fn read_paste_if_due(&self) {
+        if self
+            .paste_due
+            .get()
+            .is_some_and(|due| self.clock.get() >= due)
+        {
+            self.paste_due.set(None);
+            self.pasted.borrow_mut().push(self.clipboard());
+        }
     }
     fn clipboard(&self) -> String {
         self.clipboard.borrow().clone().unwrap_or_default()
@@ -78,7 +99,13 @@ impl Desktop for FakeDesktop {
     }
     fn wait_keys_released(&self, _: Duration) -> bool {
         self.note("wait_keys");
+        if let Some(w) = self.front_after_key_wait {
+            self.front.set(w);
+        }
         self.keys_released
+    }
+    fn wait_responding(&self, _: WindowId, _: Duration) -> bool {
+        !(self.stuck_after_paste && self.did("paste"))
     }
     fn clipboard_seq(&self) -> u32 {
         self.seq.get()
@@ -113,12 +140,17 @@ impl Desktop for FakeDesktop {
     }
     fn send_paste(&self) {
         self.note("paste");
-        self.pasted.borrow_mut().push(self.clipboard());
+        self.paste_due
+            .set(Some(self.clock.get() + self.paste_delay));
+        self.read_paste_if_due();
         if let Some(text) = &self.user_copies_after_paste {
             self.set_clipboard(Some(text.clone()));
         }
     }
-    fn sleep(&self, _: Duration) {}
+    fn sleep(&self, d: Duration) {
+        self.clock.set(self.clock.get() + d);
+        self.read_paste_if_due();
+    }
 }
 
 fn original(text: &str) -> Captured {
@@ -315,4 +347,30 @@ fn newer_clipboard_content_is_kept() {
     replace(&d, &original("helo"), "Hello", || {}).unwrap();
     assert!(!d.did("restore"));
     assert_eq!(d.clipboard(), "just copied");
+}
+
+#[test]
+fn slow_app_still_gets_the_new_text() {
+    let mut d = FakeDesktop::selecting(&[Some("helo")]);
+    d.paste_delay = Duration::from_millis(900);
+    replace(&d, &original("helo"), "Hello", || {}).unwrap();
+    assert_eq!(*d.pasted.borrow(), ["Hello"]);
+    assert_eq!(d.clipboard(), OLD);
+}
+
+#[test]
+fn stuck_app_never_gets_the_old_clipboard() {
+    let mut d = FakeDesktop::selecting(&[Some("helo")]);
+    d.stuck_after_paste = true;
+    replace(&d, &original("helo"), "Hello", || {}).unwrap();
+    assert!(!d.did("restore"), "it may still read the clipboard later");
+    assert_eq!(d.clipboard(), "Hello");
+}
+
+#[test]
+fn window_changing_while_waiting_for_keys_gets_no_ctrl_c() {
+    let mut d = FakeDesktop::selecting(&[Some("helo")]);
+    d.front_after_key_wait = Some(WindowId(9));
+    assert_eq!(capture(&d, None), Err(CaptureError::NothingSelected));
+    assert!(!d.did("copy"));
 }

@@ -1,7 +1,8 @@
 //! The Windows clipboard as a list of formats and their bytes.
 
 use crate::ClipboardBusy;
-use std::{thread::sleep, time::Duration};
+use std::thread::sleep;
+use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{GlobalFree, HANDLE, HGLOBAL, HWND};
 use windows::Win32::System::DataExchange::{
     CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, OpenClipboard,
@@ -15,7 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{HSTRING, w};
 
-const OPEN_TRIES: u32 = 10;
+const OPEN_WAIT: Duration = Duration::from_millis(200);
 const OPEN_RETRY: Duration = Duration::from_millis(20);
 
 /// Everything on the clipboard that can be copied and put back.
@@ -34,6 +35,11 @@ pub struct Clipboard {
 
 impl Clipboard {
     pub fn open() -> Result<Self, ClipboardBusy> {
+        Self::open_within(OPEN_WAIT)
+    }
+
+    /// Keeps trying while another program has the clipboard open.
+    pub fn open_within(max: Duration) -> Result<Self, ClipboardBusy> {
         // Without an owner window, SetClipboardData fails after EmptyClipboard.
         let owner = unsafe {
             CreateWindowExW(
@@ -52,9 +58,13 @@ impl Clipboard {
             )
         }
         .map_err(|_| ClipboardBusy)?;
-        for _ in 0..OPEN_TRIES {
+        let start = Instant::now();
+        loop {
             if unsafe { OpenClipboard(Some(owner)) }.is_ok() {
                 return Ok(Self { owner });
+            }
+            if start.elapsed() >= max {
+                break;
             }
             sleep(OPEN_RETRY);
         }
@@ -96,6 +106,7 @@ impl Clipboard {
     }
 
     /// Replaces everything on the clipboard, and keeps it out of clipboard history.
+    /// If a format is refused, the others are still written.
     pub fn set(&self, items: &[(u32, Vec<u8>)]) -> Result<(), ClipboardBusy> {
         unsafe { EmptyClipboard() }.map_err(|_| ClipboardBusy)?;
         if items.is_empty() {
@@ -108,12 +119,15 @@ impl Clipboard {
         ]
         .map(format_id);
         for mark in marks {
-            put(mark, &0u32.to_le_bytes())?;
+            let _ = put(mark, &0u32.to_le_bytes());
         }
+        let mut result = Ok(());
         for (format, bytes) in items.iter().filter(|(f, _)| !marks.contains(f)) {
-            put(*format, bytes)?;
+            if put(*format, bytes).is_err() {
+                result = Err(ClipboardBusy);
+            }
         }
-        Ok(())
+        result
     }
 }
 

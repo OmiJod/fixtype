@@ -174,3 +174,14 @@ async fn lists_models_across_pages() {
         .unwrap();
     assert_eq!(models, ["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
 }
+
+#[tokio::test]
+async fn key_with_impossible_characters_is_a_bad_key() {
+    let p = Provider::Gemini(Gemini::new(
+        "http://127.0.0.1:9",
+        "kéy\n",
+        MODEL,
+        Duration::from_secs(5),
+    ));
+    assert_eq!(p.models().await, Err(AiError::BadKey));
+}

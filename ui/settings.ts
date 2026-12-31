@@ -47,7 +47,8 @@ function draft(): Draft {
     hotkey: hotkey.value,
     provider,
     model: model.value,
-    other_url: address.value.trim(),
+    // An address typed but not used must not replace the saved one.
+    other_url: provider === "gemini" ? saved.settings.other_url : address.value.trim(),
     start_with_windows: autostart.checked,
   };
   return { settings, new_key: keyInput().value.trim() || null };
@@ -82,7 +83,8 @@ function refresh() {
   );
   const unchanged = sameProvider();
   $("consent-row").hidden = unchanged;
-  const working = testPassed || (unchanged && !keyInput().value);
+  const sameModel = model.value === saved.settings.model;
+  const working = testPassed || (unchanged && sameModel && !keyInput().value);
   saveButton.disabled = !working || (!unchanged && !consent.checked);
 }
 
@@ -109,6 +111,7 @@ address.oninput = () => {
   needsTest();
 };
 consent.onchange = refresh;
+model.onchange = needsTest;
 $("get-key").onclick = () => void invoke("open_key_page");
 
 testButton.onclick = async () => {
@@ -119,10 +122,11 @@ testButton.onclick = async () => {
   refresh();
   let message = "It works.";
   try {
-    const { models, chosen } = await invoke<TestResult>("test_connection", { draft: draft() });
+    const { models, chosen, problem } = await invoke<TestResult>("test_connection", { draft: draft() });
     if (mine !== turn) return;
     showModels(models, chosen);
-    testPassed = true;
+    testPassed = problem === null;
+    if (problem) message = problem.message;
   } catch (error) {
     if (mine !== turn) return;
     message = (error as UiError).message;

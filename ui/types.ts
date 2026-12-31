@@ -42,4 +42,5 @@ export interface Draft {
 export interface TestResult {
   models: string[];
   chosen: string;
+  problem: UiError | null;
 }

@@ -17,9 +17,10 @@ and no subscription.
    Professional, Casual, Social and Polite versions together.
 4. Press **Replace** on the one you want. **Ctrl+Z** in your app usually undoes it.
 
-FixType never presses Enter for you. If you have moved to another window or chat
-in the meantime, it doesn't paste. It puts the new text on your clipboard and
-tells you to press Ctrl+V.
+FixType never presses Enter for you. When you press Replace, it returns to the app
+you started in and checks that the same text is still selected. If it isn't, for
+example because you opened another chat, it doesn't paste. It puts the new text on
+your clipboard and tells you to press Ctrl+V.
 
 ## Install
 
@@ -63,6 +64,8 @@ Other services that copy OpenAI's API work too. Their address must start with
 - It can't work in apps running as administrator.
 - Bold, colours and links in the selected text are lost when it is replaced.
 - Discord copies an @mention as a plain name.
+- Some code editors copy the whole line when nothing is selected. FixType recognises
+  this in VS Code, but not in every editor.
 - If Windows clipboard history is on, your selected text may appear in it.
 
 ## Build it yourself
@@ -82,6 +85,13 @@ To run the tests:
 ```powershell
 cargo test --workspace
 npm test
+```
+
+A few tests use the real clipboard and put it back afterwards, so they only run when
+asked:
+
+```powershell
+cargo test -p fixtype-selection --test clipboard -- --ignored --test-threads=1
 ```
 
 `node scripts/fake-ai.mjs` starts a stand-in AI, so you can try the app without a

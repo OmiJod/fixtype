@@ -56,14 +56,14 @@ pub fn set_hotkey(app: &AppHandle, text: &str) -> Result<(), HotkeyError> {
     Ok(())
 }
 
-/// False if another program had the hotkey when FixType started.
+/// False if another program has the hotkey.
 pub fn works(app: &AppHandle) -> bool {
-    app.state::<ActiveHotkey>()
-        .0
-        .lock()
-        .unwrap()
+    let state = app.state::<ActiveHotkey>();
+    let active = state.0.lock().unwrap();
+    let registered = |hotkey| app.global_shortcut().is_registered(hotkey);
+    active
         .current
-        .is_some()
+        .is_some_and(|hotkey| active.paused || registered(hotkey))
 }
 
 pub fn set_paused(app: &AppHandle, paused: bool) -> Result<(), HotkeyError> {

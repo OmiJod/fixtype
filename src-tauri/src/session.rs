@@ -14,7 +14,7 @@ struct Inner {
     id: u64,
     captured: Option<Captured>,
     error: Option<CaptureError>,
-    /// The app the last text came from. Kept when a new session starts.
+    /// The app the last hotkey press was meant for. Kept when a new session starts.
     last_window: Option<WindowId>,
     request: CancellationToken,
     results: Vec<Rewrite>,
@@ -39,15 +39,19 @@ impl Sessions {
         s.id
     }
 
-    pub fn captured(&self, id: u64, result: Result<Captured, CaptureError>) {
+    /// `window` is the app the hotkey was meant for, even if capturing failed.
+    pub fn captured(
+        &self,
+        id: u64,
+        window: Option<WindowId>,
+        result: Result<Captured, CaptureError>,
+    ) {
         let Some(mut s) = self.current(id) else {
             return;
         };
+        s.last_window = window.or(s.last_window);
         match result {
-            Ok(captured) => {
-                s.last_window = Some(captured.window);
-                s.captured = Some(captured);
-            }
+            Ok(captured) => s.captured = Some(captured),
             Err(error) => s.error = Some(error),
         }
     }
@@ -135,7 +139,7 @@ mod tests {
 
     fn ready(sessions: &Sessions) -> u64 {
         let id = sessions.begin();
-        sessions.captured(id, Ok(captured("helo")));
+        sessions.captured(id, Some(WindowId(7)), Ok(captured("helo")));
         id
     }
 
@@ -178,7 +182,7 @@ mod tests {
         let s = Sessions::default();
         let old = s.begin();
         let new = s.begin();
-        s.captured(old, Ok(captured("old")));
+        s.captured(old, Some(WindowId(7)), Ok(captured("old")));
         assert!(s.start_request(new).is_none());
     }
 
@@ -230,8 +234,13 @@ mod tests {
         let s = Sessions::default();
         ready(&s);
         let id = s.begin();
-        s.captured(id, Err(CaptureError::TooLong));
-        assert_eq!(s.state(), (id, Some(CaptureError::TooLong)));
         assert_eq!(s.last_window(), Some(WindowId(7)));
+        s.captured(id, Some(WindowId(8)), Err(CaptureError::NothingSelected));
+        assert_eq!(s.state(), (id, Some(CaptureError::NothingSelected)));
+        assert_eq!(
+            s.last_window(),
+            Some(WindowId(8)),
+            "the failed attempt was in another app"
+        );
     }
 }

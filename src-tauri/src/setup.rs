@@ -35,6 +35,8 @@ pub struct Draft {
 pub struct TestResult {
     pub models: Vec<String>,
     pub chosen: String,
+    /// Why the test rewrite failed. The user can pick another model and try again.
+    pub problem: Option<UiError>,
 }
 
 pub fn view(config: &Config, hotkey_works: bool) -> SettingsView {
@@ -105,13 +107,14 @@ pub async fn check(
         }
         .ok_or(failed(AiError::ModelMissing))?;
     }
-    provider(&settings, key, gemini_base)?
+    let rewrite = provider(&settings, key, gemini_base)?
         .rewrite(Action::FixGrammar, "helo")
-        .await
-        .map_err(failed)?;
+        .await;
+    let problem = rewrite.err().map(|error| failed(error).into());
     Ok(TestResult {
         models,
         chosen: settings.model,
+        problem,
     })
 }
 
@@ -122,7 +125,11 @@ pub fn save(
     set_hotkey: impl Fn(&str) -> Result<(), HotkeyError>,
 ) -> Result<Settings, Problem> {
     let key = key_for(config, &draft);
-    let new = draft.settings;
+    let mut new = draft.settings;
+    if new.provider == ProviderKind::Gemini {
+        // The saved key for another AI belongs to the saved address, so keep them together.
+        new.other_url = config.settings.lock().unwrap().other_url.clone();
+    }
     match provider(&new, key.clone(), GEMINI_BASE) {
         Err(Problem::BadAddress) => return Err(Problem::BadAddress),
         Err(_) => return Err(Problem::NotTested),
@@ -134,6 +141,7 @@ pub fn save(
         HotkeyError::Invalid => Problem::HotkeyInvalid,
     })?;
 
+    let old_key = secret::load_key(&config.dir, new.provider).unwrap_or_default();
     let mut current = config.settings.lock().unwrap();
     let saved = secret::store_key(
         &config.dir,
@@ -142,6 +150,7 @@ pub fn save(
     )
     .and_then(|()| new.save(&config.dir));
     if saved.is_err() {
+        let _ = secret::store_key(&config.dir, new.provider, &old_key);
         let _ = set_hotkey(&current.hotkey);
         return Err(Problem::SaveFailed);
     }
@@ -321,11 +330,44 @@ mod tests {
     async fn key_that_lists_models_but_cannot_rewrite_fails() {
         let server = fake_gemini(ResponseTemplate::new(403)).await;
         let (_dir, config) = config(Settings::default());
-        let result = check(&config, &draft(gemini(""), Some("k")), &server.uri()).await;
+        let result = check(&config, &draft(gemini(""), Some("k")), &server.uri())
+            .await
+            .unwrap();
+        assert_eq!(result.problem.unwrap().message, "Your API key didn't work");
+    }
+
+    #[tokio::test]
+    async fn models_are_listed_even_when_the_current_one_is_used_up() {
+        let server = fake_gemini(ResponseTemplate::new(429)).await;
+        let (_dir, config) = config(gemini("gemini-3.8-flash"));
+        let result = check(
+            &config,
+            &draft(gemini("gemini-3.8-flash"), Some("k")),
+            &server.uri(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(result.models, ["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
+        assert_eq!(result.chosen, "gemini-3.8-flash");
+        assert!(result.problem.unwrap().message.contains("free limit"));
+    }
+
+    #[test]
+    fn saving_gemini_does_not_move_another_ais_key_to_a_new_address() {
+        let (_dir, config) = config(other("https://old.example/v1", "m"));
+        store_key(&config.dir, ProviderKind::Other, "secret").unwrap();
+        let typed = Settings {
+            other_url: "https://new.example/v1".into(),
+            ..gemini("m")
+        };
+        save(&config, draft(typed, Some("k")), |_| Ok(())).unwrap();
         assert_eq!(
-            result,
-            Err(Problem::Ai(AiError::BadKey, ProviderKind::Gemini))
+            config.settings.lock().unwrap().other_url,
+            "https://old.example/v1"
         );
+
+        let at_new = draft(other("https://new.example/v1", "m"), None);
+        assert_eq!(key_for(&config, &at_new), None);
     }
 
     #[tokio::test]

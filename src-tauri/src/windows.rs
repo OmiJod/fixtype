@@ -1,5 +1,6 @@
 //! The popup, the short notice, and the Settings window.
 
+use fixtype_selection::WindowId;
 use std::ffi::c_void;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -81,6 +82,12 @@ pub fn fit_popup(app: &AppHandle, height: f64) {
         let _ = popup.show();
         let _ = popup.set_focus();
     }
+}
+
+/// The popup's window, as the selection code sees it.
+pub fn popup_id(app: &AppHandle) -> Option<WindowId> {
+    let handle = app.get_webview_window(POPUP)?.hwnd().ok()?;
+    Some(WindowId(handle.0 as isize))
 }
 
 pub fn hide_popup(app: &AppHandle) {

@@ -42,7 +42,10 @@ fn is_bad_key(body: &Value) -> bool {
 }
 
 fn connection_error(error: reqwest::Error) -> AiError {
-    if error.is_timeout() {
+    if error.is_builder() {
+        // The key has characters that can't be sent.
+        AiError::BadKey
+    } else if error.is_timeout() {
         AiError::TimedOut
     } else {
         AiError::Offline

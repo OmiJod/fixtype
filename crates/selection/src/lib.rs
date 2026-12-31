@@ -60,6 +60,8 @@ pub trait Desktop {
     /// True only if `w` is in front afterwards.
     fn activate(&self, w: WindowId) -> bool;
     fn wait_keys_released(&self, max: Duration) -> bool;
+    /// Waits for the app to handle its messages. False if it is stuck.
+    fn wait_responding(&self, w: WindowId, max: Duration) -> bool;
     fn clipboard_seq(&self) -> u32;
     fn save_clipboard(&self) -> Result<Self::Saved, ClipboardBusy>;
     fn restore_clipboard(&self, saved: Self::Saved);
@@ -75,8 +77,11 @@ pub trait Desktop {
 const KEY_RELEASE: Duration = Duration::from_secs(2);
 const COPY_POLL: Duration = Duration::from_millis(10);
 const COPY_POLLS: u32 = 50;
-/// Time for the app to read the clipboard after Ctrl+V.
-const PASTE_SETTLE: Duration = Duration::from_millis(400);
+/// Time for the app to read the clipboard after Ctrl+V. Restoring too early
+/// would paste the user's old clipboard instead of the new text.
+const PASTE_SETTLE: Duration = Duration::from_millis(1500);
+const COPY_STUCK: Duration = Duration::from_secs(2);
+const PASTE_STUCK: Duration = Duration::from_secs(10);
 
 /// Reads the selection from the app in front, leaving the clipboard as it was.
 ///
@@ -105,12 +110,16 @@ pub fn capture<D: Desktop>(
     if popup_in_front && !d.activate(window) {
         return Err(CaptureError::NothingSelected);
     }
+    // The user may have clicked into another app, even a terminal, while we waited.
+    if d.foreground() != Some(window) {
+        return Err(CaptureError::NothingSelected);
+    }
 
     let saved = d
         .save_clipboard()
         .map_err(|_| CaptureError::ClipboardBusy)?;
     let seq = d.clipboard_seq();
-    let text = copy_selection(d);
+    let text = copy_selection(d, window);
     if d.clipboard_seq() != seq {
         d.restore_clipboard(saved);
     }
@@ -145,7 +154,7 @@ pub fn replace<D: Desktop>(
     let mut safe = d.activate(original.window);
     if safe {
         on_activated();
-        safe = copy_selection(d).as_deref() == Some(original.text.as_str());
+        safe = copy_selection(d, original.window).as_deref() == Some(original.text.as_str());
     }
     if let Err(busy) = d.write_text(&output) {
         d.restore_clipboard(saved);
@@ -157,17 +166,21 @@ pub fn replace<D: Desktop>(
 
     let ours = d.clipboard_seq();
     d.send_paste();
+    let responding = d.wait_responding(original.window, PASTE_STUCK);
     d.sleep(PASTE_SETTLE);
-    if d.clipboard_seq() == ours {
+    // A stuck app may still read the clipboard later, so leave the new text there.
+    if responding && d.clipboard_seq() == ours {
         d.restore_clipboard(saved);
     }
     Ok(ReplaceOutcome::Replaced)
 }
 
 /// Sends Ctrl+C and returns what was selected, or `None` if nothing was.
-fn copy_selection<D: Desktop>(d: &D) -> Option<String> {
+fn copy_selection<D: Desktop>(d: &D, window: WindowId) -> Option<String> {
     let before = d.clipboard_seq();
     d.send_copy();
+    // Gives a busy app time, so its copy doesn't land after we stop looking.
+    d.wait_responding(window, COPY_STUCK);
     // Compare the sequence number, not the text: the selection may already be
     // on the clipboard.
     for _ in 0..COPY_POLLS {

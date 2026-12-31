@@ -2,7 +2,7 @@ use crate::clipboard::{Clipboard, Saved, format_id};
 use crate::{ClipboardBusy, Desktop, WindowId, WindowKind};
 use std::ffi::c_void;
 use std::time::{Duration, Instant};
-use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND};
+use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, WPARAM};
 use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
 use windows::Win32::System::DataExchange::GetClipboardSequenceNumber;
 use windows::Win32::System::Threading::{
@@ -14,12 +14,14 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_C, VK_CONTROL, VK_V,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetClassNameW, GetForegroundWindow, GetWindowThreadProcessId, SetForegroundWindow,
+    GetClassNameW, GetForegroundWindow, GetWindowThreadProcessId, SMTO_NORMAL, SendMessageTimeoutW,
+    SetForegroundWindow, WM_NULL,
 };
 use windows::core::PWSTR;
 
 const CF_UNICODETEXT: u32 = 13;
 const POLL: Duration = Duration::from_millis(10);
+const RESTORE_WAIT: Duration = Duration::from_secs(5);
 const ACTIVATE_WAIT: Duration = Duration::from_millis(300);
 
 const TERMINAL_CLASSES: [&str; 2] = ["ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS"];
@@ -89,6 +91,15 @@ impl Desktop for WinDesktop {
         })
     }
 
+    fn wait_responding(&self, w: WindowId, max: Duration) -> bool {
+        // An empty message only returns once the app is handling messages again.
+        let (none, wait) = ((WPARAM(0), LPARAM(0)), max.as_millis() as u32);
+        let answered = unsafe {
+            SendMessageTimeoutW(hwnd(w), WM_NULL, none.0, none.1, SMTO_NORMAL, wait, None)
+        };
+        answered.0 != 0
+    }
+
     fn clipboard_seq(&self) -> u32 {
         unsafe { GetClipboardSequenceNumber() }
     }
@@ -98,7 +109,8 @@ impl Desktop for WinDesktop {
     }
 
     fn restore_clipboard(&self, saved: Saved) {
-        if let Ok(clipboard) = Clipboard::open() {
+        // Losing the user's clipboard is worse than waiting for it.
+        if let Ok(clipboard) = Clipboard::open_within(RESTORE_WAIT) {
             let _ = clipboard.set(saved.items());
         }
     }

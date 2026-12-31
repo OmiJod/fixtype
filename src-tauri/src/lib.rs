@@ -13,7 +13,7 @@ use settings::Settings;
 use std::{path::PathBuf, sync::Mutex};
 use tauri::menu::{CheckMenuItem, Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{App, Manager, RunEvent};
+use tauri::{App, Manager, RunEvent, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_global_shortcut::ShortcutState;
 
@@ -59,6 +59,18 @@ pub fn run() {
             commands::save_settings,
             commands::open_key_page,
         ])
+        .on_window_event(|window, event| {
+            // Alt+F4 must only hide these two. They are made once and reused.
+            if let WindowEvent::CloseRequested { api, .. } = event
+                && [windows::POPUP, windows::NOTICE].contains(&window.label())
+            {
+                api.prevent_close();
+                if window.label() == windows::POPUP {
+                    let app = window.app_handle().clone();
+                    tauri::async_runtime::spawn(commands::close_popup(app));
+                }
+            }
+        })
         .setup(|app| {
             start(app)?;
             Ok(())

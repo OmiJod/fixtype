@@ -81,6 +81,36 @@ fn image_and_files_round_trip() {
 
 #[test]
 #[ignore = "uses the real clipboard"]
+fn one_bad_format_does_not_lose_the_rest() {
+    let _keep = KeepUsersClipboard::new();
+    let clipboard = Clipboard::open().unwrap();
+    // Format 0 doesn't exist, so Windows refuses it.
+    let _ = clipboard.set(&[(0, vec![1]), (CF_HDROP, file_list())]);
+    assert!(clipboard.get(CF_HDROP).is_some());
+}
+
+#[test]
+#[ignore = "uses the real clipboard"]
+fn restore_waits_for_a_busy_clipboard() {
+    let _keep = KeepUsersClipboard::new();
+    let d = WinDesktop::new();
+    d.write_text("before").unwrap();
+    let saved = d.save_clipboard().unwrap();
+    d.write_text("x").unwrap();
+    let (opened, wait) = std::sync::mpsc::channel();
+    let other = std::thread::spawn(move || {
+        let _busy = Clipboard::open().unwrap();
+        opened.send(()).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(900));
+    });
+    wait.recv().unwrap();
+    d.restore_clipboard(saved);
+    other.join().unwrap();
+    assert_eq!(d.read_text().as_deref(), Some("before"));
+}
+
+#[test]
+#[ignore = "uses the real clipboard"]
 fn our_writes_skip_history() {
     let _keep = KeepUsersClipboard::new();
     let d = WinDesktop::new();
