@@ -25,7 +25,8 @@ your clipboard and tells you to press Ctrl+V.
 ## Install
 
 Download the installer from the Releases page and run it. It installs for your
-Windows account only and doesn't need administrator rights.
+Windows account only and doesn't need administrator rights. It asks you to accept the
+[terms](src-tauri/installer/terms.txt) first.
 
 Windows may warn about an "unknown publisher". That is because FixType isn't
 signed with a paid certificate. If you prefer, you can build it yourself.

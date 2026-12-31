@@ -1,20 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Draft, Settings, SettingsView, TestResult, UiError } from "./types";
 
-const GEMINI_NOTICE = [
-  "Selected text is sent to Google when you use FixType.",
-  "On Google's free tier, that text may be used to improve Google's products and may be read by human reviewers. Don't use it on private or sensitive text.",
-  "Google requires you to be 18 or older to use its API.",
-];
-const LOCAL_NOTICE = ["Text stays on this PC."];
-const REMOTE_NOTICE = ["Selected text is sent to this address."];
-
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const geminiKey = $<HTMLInputElement>("gemini-key");
 const otherKey = $<HTMLInputElement>("other-key");
 const address = $<HTMLInputElement>("address");
 const model = $<HTMLSelectElement>("model");
-const consent = $<HTMLInputElement>("consent");
 const hotkey = $<HTMLInputElement>("hotkey");
 const autostart = $<HTMLInputElement>("autostart");
 const testButton = $<HTMLButtonElement>("test");
@@ -33,14 +24,6 @@ const sameProvider = () =>
   !saved.first_run &&
   provider === saved.settings.provider &&
   (provider === "gemini" || address.value.trim() === saved.settings.other_url);
-
-function isThisPc(url: string) {
-  try {
-    return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
-  } catch {
-    return false;
-  }
-}
 
 function draft(): Draft {
   const settings: Settings = {
@@ -73,19 +56,10 @@ function refresh() {
   testButton.textContent = gemini ? "Test key" : "Test connection";
   $("switch").textContent = gemini ? "Use another AI" : "Use Google Gemini";
 
-  const lines = gemini ? GEMINI_NOTICE : isThisPc(address.value) ? LOCAL_NOTICE : REMOTE_NOTICE;
-  $("notice-list").replaceChildren(
-    ...lines.map((line) => {
-      const item = document.createElement("li");
-      item.textContent = line;
-      return item;
-    }),
-  );
   const unchanged = sameProvider();
-  $("consent-row").hidden = unchanged;
   const sameModel = model.value === saved.settings.model;
   const working = testPassed || (unchanged && sameModel && !keyInput().value);
-  saveButton.disabled = !working || (!unchanged && !consent.checked);
+  saveButton.disabled = !working;
 }
 
 /** The key, address or provider changed, so the last test no longer counts. */
@@ -100,17 +74,11 @@ function needsTest() {
 
 $("switch").onclick = () => {
   provider = provider === "gemini" ? "other" : "gemini";
-  consent.checked = false;
   const kept = provider === saved.settings.provider ? saved.settings.model : "";
   showModels(kept ? [kept] : [], kept);
   needsTest();
 };
-for (const field of [geminiKey, otherKey]) field.oninput = needsTest;
-address.oninput = () => {
-  consent.checked = false;
-  needsTest();
-};
-consent.onchange = refresh;
+for (const field of [geminiKey, otherKey, address]) field.oninput = needsTest;
 model.onchange = needsTest;
 $("get-key").onclick = () => void invoke("open_key_page");
 

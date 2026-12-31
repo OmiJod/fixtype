@@ -167,7 +167,7 @@ pub fn open_settings(app: &AppHandle) {
         let page = WebviewUrl::App("settings.html".into());
         let _ = WebviewWindowBuilder::new(&app, SETTINGS, page)
             .title("FixType Settings")
-            .inner_size(500.0, 800.0)
+            .inner_size(500.0, 620.0)
             .min_inner_size(420.0, 480.0)
             // Small or zoomed-in screens: stay above the taskbar, and let the page scroll.
             .prevent_overflow()

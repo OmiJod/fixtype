@@ -61,22 +61,17 @@ async function open(view: SettingsView) {
 
 afterEach(clearMocks);
 
-test("gemini notice is shown before save", async () => {
+test("settings has no terms, they are in the installer", async () => {
   await open(firstRun);
-  const notice = $("notice").textContent!;
-  expect(notice).toContain("Selected text is sent to Google when you use FixType.");
-  expect(notice).toContain("may be used to improve Google's products and may be read by human reviewers");
-  expect(notice).toContain("18 or older");
+  expect($("form").textContent).not.toContain("Before you start");
+  expect($("consent")).toBeNull();
   type("gemini-key", "key");
   await click("test");
-  expect(save().disabled).toBe(true);
-  await click("consent");
   expect(save().disabled).toBe(false);
 });
 
 test("saving needs a successful test", async () => {
   await open(firstRun);
-  await click("consent");
   type("gemini-key", "key");
   expect(save().disabled).toBe(true);
   testAnswer = async () => {
@@ -96,7 +91,6 @@ test("saving needs a successful test", async () => {
 
 test("changing the key after a test needs a new test", async () => {
   await open(firstRun);
-  await click("consent");
   type("gemini-key", "key");
   await click("test");
   expect(save().disabled).toBe(false);
@@ -106,7 +100,6 @@ test("changing the key after a test needs a new test", async () => {
 
 test("a late test result for an old key is ignored", async () => {
   await open(firstRun);
-  await click("consent");
   let finish!: (r: TestResult) => void;
   testAnswer = () => new Promise((resolve) => (finish = resolve));
   type("gemini-key", "key");
@@ -117,32 +110,25 @@ test("a late test result for an old key is ignored", async () => {
   expect(save().disabled).toBe(true);
 });
 
-test("switching provider changes notice", async () => {
+test("switching provider swaps the fields", async () => {
   await open(firstRun);
   await click("switch");
   expect($("gemini").hidden).toBe(true);
   expect($("other").hidden).toBe(false);
-  expect($("notice-list").textContent).toBe("Text stays on this PC.");
-  type("address", "https://example.com/v1");
-  expect($("notice-list").textContent).toBe("Selected text is sent to this address.");
-  type("address", "https://localhost.example.com/v1");
-  expect($("notice-list").textContent).toBe("Selected text is sent to this address.");
 });
 
 test("local provider needs no key", async () => {
   await open(firstRun);
   await click("switch");
   await click("test");
-  await click("consent");
   await click("save");
   const expected = { ...defaults, provider: "other", model: "b" };
   expect(drafts("save_settings")).toEqual([{ settings: expected, new_key: null }]);
 });
 
-test("changing only the hotkey needs no test or consent", async () => {
+test("changing only the hotkey needs no test", async () => {
   await open(ready);
   expect(save().disabled).toBe(false);
-  expect($("consent-row").hidden).toBe(true);
   const press = (init: KeyboardEventInit) =>
     $("hotkey").dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
   press({ ctrlKey: true, key: "Control", code: "ControlLeft" });
@@ -157,12 +143,12 @@ test("changing only the hotkey needs no test or consent", async () => {
   expect($("save-result").textContent).toContain("Ctrl+Shift+J");
 });
 
-test("moving to a new provider later asks for consent again", async () => {
+test("moving to a new provider later needs a test", async () => {
   await open(ready);
   await click("switch");
-  await click("test");
-  expect($("consent-row").hidden).toBe(false);
   expect(save().disabled).toBe(true);
+  await click("test");
+  expect(save().disabled).toBe(false);
 });
 
 test("shows save errors and startup problems", async () => {

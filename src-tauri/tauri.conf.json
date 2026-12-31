@@ -20,6 +20,9 @@
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
-    "windows": { "nsis": { "installMode": "currentUser" } }
+    "licenseFile": "installer/terms.txt",
+    "windows": {
+      "nsis": { "installMode": "currentUser", "installerHooks": "installer/hooks.nsh" }
+    }
   }
 }

@@ -68,6 +68,10 @@ A setup window asks for a Gemini API key, links to the Google page that creates 
 - On Google's free tier, that text may be used to improve Google's products and may be read by human reviewers. Don't use it on private or sensitive text.
 - Google requires API users to be 18 or older.
 
+**Changed by the owner after the final checks:** these points are no longer in setup or
+Settings. They are in the installer's terms page, with a checkbox about the EEA, UK and
+Switzerland. Settings asks for no consent.
+
 A **Use another AI** link sets up Ollama or another provider instead, so a Gemini key isn't required. The notice changes to match: with Ollama running on the same PC, text stays on that PC.
 
 After setup, FixType sits in the system tray.

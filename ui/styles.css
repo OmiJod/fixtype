@@ -118,5 +118,3 @@ kbd {
 .result:empty { display: none; }
 .help { color: var(--soft); }
 .problem { padding: 10px 12px; border: 1px solid var(--squiggle); border-radius: 8px; }
-.note { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
-.note ul { padding-left: 18px; display: grid; gap: 4px; }
