@@ -2,9 +2,11 @@
 
 mod gemini;
 mod http;
+mod openai;
 mod prompt;
 
 pub use gemini::{GEMINI_BASE, Gemini};
+pub use openai::{BadAddress, OpenAiCompatible, is_this_pc};
 pub use prompt::{instructions, parse_rewrites, pick_default_model, schema};
 
 use serde::{Deserialize, Serialize};
@@ -46,18 +48,21 @@ pub enum AiError {
 
 pub enum Provider {
     Gemini(Gemini),
+    OpenAi(OpenAiCompatible),
 }
 
 impl Provider {
     pub async fn rewrite(&self, action: Action, text: &str) -> Result<Vec<Rewrite>, AiError> {
         match self {
             Self::Gemini(p) => p.rewrite(action, text).await,
+            Self::OpenAi(p) => p.rewrite(action, text).await,
         }
     }
 
     pub async fn models(&self) -> Result<Vec<String>, AiError> {
         match self {
             Self::Gemini(p) => p.models().await,
+            Self::OpenAi(p) => p.models().await,
         }
     }
 }
