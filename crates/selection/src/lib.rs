@@ -3,6 +3,13 @@
 //! The rules live here and are tested against a fake desktop. The Windows
 //! calls sit behind the [`Desktop`] trait.
 
+#[cfg(windows)]
+pub mod clipboard;
+#[cfg(windows)]
+mod win;
+#[cfg(windows)]
+pub use win::WinDesktop;
+
 use std::time::Duration;
 
 pub const MAX_CHARS: usize = 5_000;
@@ -99,7 +106,9 @@ pub fn capture<D: Desktop>(
         return Err(CaptureError::NothingSelected);
     }
 
-    let saved = d.save_clipboard().map_err(|_| CaptureError::ClipboardBusy)?;
+    let saved = d
+        .save_clipboard()
+        .map_err(|_| CaptureError::ClipboardBusy)?;
     let seq = d.clipboard_seq();
     let text = copy_selection(d);
     if d.clipboard_seq() != seq {

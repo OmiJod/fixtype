@@ -63,7 +63,11 @@ impl Desktop for FakeDesktop {
         Some(self.front.get())
     }
     fn kind(&self, w: WindowId) -> WindowKind {
-        if w == POPUP { WindowKind::Own } else { self.app_kind }
+        if w == POPUP {
+            WindowKind::Own
+        } else {
+            self.app_kind
+        }
     }
     fn activate(&self, w: WindowId) -> bool {
         self.note("activate");
@@ -118,7 +122,10 @@ impl Desktop for FakeDesktop {
 }
 
 fn original(text: &str) -> Captured {
-    Captured { window: APP, text: text.into() }
+    Captured {
+        window: APP,
+        text: text.into(),
+    }
 }
 
 fn assert_left_on_clipboard(d: &FakeDesktop, result: Result<ReplaceOutcome, ClipboardBusy>) {
@@ -228,7 +235,16 @@ fn replace_pastes_then_restores() {
     assert_eq!(d.clipboard(), OLD);
     assert_eq!(
         *d.log.borrow(),
-        ["wait_keys", "save", "activate", "activated", "copy", "write", "paste", "restore"]
+        [
+            "wait_keys",
+            "save",
+            "activate",
+            "activated",
+            "copy",
+            "write",
+            "paste",
+            "restore"
+        ]
     );
 }
 
@@ -278,7 +294,10 @@ fn crlf_and_lf_count_as_the_same_text() {
     let d = FakeDesktop::selecting(&[Some("a\r\nb"), Some("a\r\nb")]);
     let captured = capture(&d, None).unwrap();
     assert_eq!(captured.text, "a\nb");
-    assert_eq!(replace(&d, &captured, "A\nB", || {}), Ok(ReplaceOutcome::Replaced));
+    assert_eq!(
+        replace(&d, &captured, "A\nB", || {}),
+        Ok(ReplaceOutcome::Replaced)
+    );
     assert_eq!(*d.pasted.borrow(), ["A\r\nB"]);
 }
 
