@@ -3,7 +3,7 @@ const SETTINGS = {
   /** Set to true once https://github.com/OmiJod/fixtype is public. */
   repoPublic: false,
   /** The code from GoatCounter: for "mycode.goatcounter.com" write "mycode". */
-  goatcounter: "",
+  goatcounter: "fixtype",
 };
 const REPO = "OmiJod/fixtype";
 

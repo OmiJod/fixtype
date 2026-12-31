@@ -17,7 +17,6 @@ let loadStats;
 
 beforeEach(async () => {
   document.documentElement.innerHTML = page.replace(/<script.*?<\/script>/g, "");
-  answers = { repo: REPO, releases: RELEASES, visits: { count: "1,024" } };
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url) => {
@@ -25,8 +24,13 @@ beforeEach(async () => {
       return { ok: !!body, status: body ? 200 : 404, json: async () => body };
     }),
   );
+  // The page loads its own numbers when it opens. Let that finish without any answers.
+  answers = {};
   vi.resetModules();
   ({ loadStats } = await import("./site.js"));
+  await new Promise((resolve) => setTimeout(resolve));
+  fetch.mockClear();
+  answers = { repo: REPO, releases: RELEASES, visits: { count: "1,024" } };
 });
 
 test("asks nobody for numbers until launch", async () => {
