@@ -1,0 +1,92 @@
+# FixType
+
+Fix the grammar or change the tone of text wherever you're typing on Windows.
+Select it, press a hotkey, pick the version you like, and it replaces your text
+right there. No website, no copying back and forth.
+
+![The FixType popup showing Professional, Casual, Social and Polite versions of a message, each with a Replace button](docs/popup.png)
+
+FixType is free and open source. It uses your own AI key, so there is no account
+and no subscription.
+
+## Use it
+
+1. Select text in Discord, a browser, Word or almost any other app.
+2. Press **Ctrl+Alt+R**.
+3. Choose **Fix grammar** for one corrected version, or **Writing style** for
+   Professional, Casual, Social and Polite versions together.
+4. Press **Replace** on the one you want. **Ctrl+Z** in your app usually undoes it.
+
+FixType never presses Enter for you. If you have moved to another window or chat
+in the meantime, it doesn't paste. It puts the new text on your clipboard and
+tells you to press Ctrl+V.
+
+## Install
+
+Download the installer from the Releases page and run it. It installs for your
+Windows account only and doesn't need administrator rights.
+
+Windows may warn about an "unknown publisher". That is because FixType isn't
+signed with a paid certificate. If you prefer, you can build it yourself.
+
+## Set up an AI
+
+**Google Gemini.** In FixType's setup window, press **Get a free key**, create a
+key in Google AI Studio, paste it in and press **Test key**. Google limits how much
+you can use for free each day. You can see your limit in AI Studio.
+
+**Ollama, on your own PC.** Install [Ollama](https://ollama.com) and download a
+model. In FixType, choose **Use another AI**, keep the address
+`http://localhost:11434/v1`, and press **Test connection**.
+
+Other services that copy OpenAI's API work too. Their address must start with
+`https`.
+
+## Privacy
+
+- Text is sent only when you choose Fix grammar or Writing style, and only to the
+  AI you set up. FixType has no server, tracking or history.
+- **With Gemini's free tier, Google may use your text to improve its products, and
+  human reviewers may read it.** Don't use it on private or sensitive text.
+- Google requires you to be 18 or older to use its API, and has rules about where
+  and how it may be used. Read the
+  [Gemini API terms](https://ai.google.dev/gemini-api/terms) before you start.
+- With Ollama on your own PC, your text stays on your PC.
+- Your key is encrypted so that only your Windows account can read it.
+
+## Limits
+
+- It handles up to 5,000 characters at a time.
+- It doesn't work in terminals. It refuses the common ones, but it can't recognise
+  a terminal *inside* another app, such as the one in VS Code. Don't press the
+  hotkey there: FixType sends Ctrl+C, which can stop a running program.
+- It can't work in apps running as administrator.
+- Bold, colours and links in the selected text are lost when it is replaced.
+- Discord copies an @mention as a plain name.
+- If Windows clipboard history is on, your selected text may appear in it.
+
+## Build it yourself
+
+You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) 22 or later, and
+Microsoft's C++ Build Tools.
+
+```powershell
+npm install
+npm run tauri build
+```
+
+The installer appears in `target\release\bundle\nsis`.
+
+To run the tests:
+
+```powershell
+cargo test --workspace
+npm test
+```
+
+`node scripts/fake-ai.mjs` starts a stand-in AI, so you can try the app without a
+key.
+
+## Licence
+
+[MIT](LICENSE)
