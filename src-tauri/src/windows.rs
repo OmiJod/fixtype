@@ -169,6 +169,8 @@ pub fn open_settings(app: &AppHandle) {
             .title("FixType Settings")
             .inner_size(500.0, 800.0)
             .min_inner_size(420.0, 480.0)
+            // Small or zoomed-in screens: stay above the taskbar, and let the page scroll.
+            .prevent_overflow()
             .center()
             .build();
     });
