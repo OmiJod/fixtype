@@ -35,7 +35,7 @@ checks worked.
 
 ## Final build (f164088), 2026-12-31
 
-Checked by Claude in the release build:
+Checked in the release build:
 
 - With no settings, FixType opens "Set up FixType" with the hotkey filled in.
 - A close message sent to the hidden popup only hides it. FixType keeps running.
