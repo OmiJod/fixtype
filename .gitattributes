@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.png binary
 *.ico binary
+# The Windows installer shows this file and needs Windows line endings.
+src-tauri/installer/terms.txt text eol=crlf
