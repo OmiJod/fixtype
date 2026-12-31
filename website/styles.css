@@ -211,7 +211,7 @@ h1 span { grid-area: 1 / 1; justify-self: start; box-decoration-break: clone; -w
 .coach p { flex: 1 1 20em; font-size: 20px; font-weight: 600; line-height: 1.4; }
 
 .video { padding-top: 72px; }
-.video > * { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; }
+.video video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; background: #141b2c; }
 
 .how { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 72px; padding-block: 80px; }
 .how h2 { margin-bottom: 18px; }
