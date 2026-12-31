@@ -1,14 +1,18 @@
+mod commands;
 mod hotkey;
+mod message;
 mod secret;
+mod session;
 mod settings;
 mod windows;
 
 use hotkey::ActiveHotkey;
+use session::Sessions;
 use settings::Settings;
 use std::{path::PathBuf, sync::Mutex};
 use tauri::menu::{CheckMenuItem, Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{App, AppHandle, Manager, RunEvent};
+use tauri::{App, Manager, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_global_shortcut::ShortcutState;
 
@@ -34,12 +38,22 @@ pub fn run() {
                 .with_handler(|app, _, event| {
                     // It also fires when the keys are released.
                     if event.state() == ShortcutState::Pressed {
-                        on_hotkey(app);
+                        commands::on_hotkey(app);
                     }
                 })
                 .build(),
         )
         .manage(ActiveHotkey::default())
+        .manage(Sessions::default())
+        .invoke_handler(tauri::generate_handler![
+            commands::popup_state,
+            commands::rewrite,
+            commands::replace_with,
+            commands::copy_result,
+            commands::fit_popup,
+            commands::close_popup,
+            commands::open_settings,
+        ])
         .setup(|app| {
             start(app)?;
             Ok(())
@@ -65,6 +79,8 @@ fn start(app: &App) -> tauri::Result<()> {
         dir,
         settings: Mutex::new(settings),
     });
+
+    windows::create_hidden(app)?;
 
     let settings_item = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
     let pause_item = CheckMenuItem::with_id(app, "pause", "Pause", true, false, None::<&str>)?;
@@ -97,5 +113,3 @@ fn start(app: &App) -> tauri::Result<()> {
     }
     Ok(())
 }
-
-fn on_hotkey(_app: &AppHandle) {}

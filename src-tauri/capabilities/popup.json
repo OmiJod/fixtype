@@ -1,0 +1,16 @@
+{
+  "identifier": "popup",
+  "description": "What the popup page may do",
+  "windows": ["popup"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-popup-state",
+    "allow-rewrite",
+    "allow-replace-with",
+    "allow-copy-result",
+    "allow-fit-popup",
+    "allow-close-popup",
+    "allow-open-settings"
+  ]
+}

@@ -7,7 +7,10 @@ export default defineConfig({
   build: {
     outDir: "../dist",
     emptyOutDir: true,
+    target: "esnext",
+    // Inlined images would be blocked by the content security policy.
+    assetsInlineLimit: 0,
     rollupOptions: { input: ["ui/popup.html", "ui/notice.html", "ui/settings.html"] },
   },
-  test: { environment: "jsdom" },
+  test: { environment: "jsdom", root: "." },
 });

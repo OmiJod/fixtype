@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-rewrite"
+description = "Enables the rewrite command without any pre-configured scope."
+commands.allow = ["rewrite"]
+
+[[permission]]
+identifier = "deny-rewrite"
+description = "Denies the rewrite command without any pre-configured scope."
+commands.deny = ["rewrite"]

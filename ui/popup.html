@@ -2,7 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
     <title>FixType</title>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body></body>
+  <body class="popup">
+    <main id="popup">
+      <header>
+        <button id="fix" type="button" class="choice">Fix grammar</button>
+        <button id="style" type="button" class="choice">Writing style</button>
+        <button id="close" type="button" class="close" aria-label="Close">✕</button>
+      </header>
+      <p id="loading" class="loading" role="status" hidden>Rewriting…</p>
+      <div id="error" class="error" role="alert" hidden>
+        <p id="error-text"></p>
+        <button id="error-button" type="button"></button>
+      </div>
+      <ul id="results" hidden></ul>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
 </html>
