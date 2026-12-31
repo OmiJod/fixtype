@@ -1,0 +1,11 @@
+{
+  "identifier": "settings",
+  "description": "What the Settings page may do",
+  "windows": ["settings"],
+  "permissions": [
+    "allow-load-settings",
+    "allow-test-connection",
+    "allow-save-settings",
+    "allow-open-key-page"
+  ]
+}

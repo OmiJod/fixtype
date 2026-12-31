@@ -2,21 +2,17 @@
 
 use crate::message::{Problem, UiError};
 use crate::session::Sessions;
-use crate::settings::{ProviderKind, Settings};
-use crate::{Config, secret, windows};
-use fixtype_ai::{
-    Action, AiError, GEMINI_BASE, Gemini, OpenAiCompatible, Provider, Rewrite, Style, is_this_pc,
-};
+use crate::setup::{self, Draft, SettingsView, TestResult};
+use crate::{Config, hotkey, secret, windows};
+use fixtype_ai::{Action, GEMINI_BASE, Rewrite, Style};
 use fixtype_selection::{Desktop, ReplaceOutcome, WinDesktop, capture, replace};
 use serde::Serialize;
 use std::sync::Mutex;
 use std::time::Duration;
 use tauri::async_runtime::{spawn, spawn_blocking};
 use tauri::{AppHandle, Manager, State};
-
-const ONLINE_TIMEOUT: Duration = Duration::from_secs(30);
-/// Local models can take a while to load.
-const LOCAL_TIMEOUT: Duration = Duration::from_secs(120);
+use tauri_plugin_autostart::ManagerExt;
+use tauri_plugin_opener::OpenerExt;
 
 /// Held while using the clipboard. Two hotkey presses at once would otherwise
 /// save each other's copied text as the user's clipboard.
@@ -36,6 +32,10 @@ async fn on_desktop<T: Send + 'static>(
 pub fn on_hotkey(app: &AppHandle) {
     let app = app.clone();
     spawn(async move {
+        if !setup::is_set_up(&app.state::<Config>()) {
+            windows::open_settings(&app);
+            return;
+        }
         let sessions = app.state::<Sessions>();
         let popup_in_front = app
             .get_webview_window(windows::POPUP)
@@ -78,7 +78,7 @@ pub async fn rewrite(
     let (text, request) = sessions.start_request(session).ok_or(Problem::OldPopup)?;
     let settings = config.settings.lock().unwrap().clone();
     let key = secret::load_key(&config.dir, settings.provider);
-    let provider = provider(&settings, key)?;
+    let provider = setup::provider(&settings, key, GEMINI_BASE)?;
     let results = request
         .run_until_cancelled(provider.rewrite(action, &text))
         .await
@@ -88,28 +88,6 @@ pub async fn rewrite(
         return Err(Problem::OldPopup.into());
     }
     Ok(results)
-}
-
-/// The AI the settings ask for.
-pub fn provider(settings: &Settings, key: Option<String>) -> Result<Provider, Problem> {
-    match settings.provider {
-        ProviderKind::Gemini => {
-            let key = key.ok_or(Problem::Ai(AiError::BadKey, ProviderKind::Gemini))?;
-            let gemini = Gemini::new(GEMINI_BASE, &key, &settings.model, ONLINE_TIMEOUT);
-            Ok(Provider::Gemini(gemini))
-        }
-        ProviderKind::Other => {
-            let url = settings.other_url.trim();
-            let timeout = if is_this_pc(url) {
-                LOCAL_TIMEOUT
-            } else {
-                ONLINE_TIMEOUT
-            };
-            OpenAiCompatible::new(url, key.as_deref(), &settings.model, timeout)
-                .map(Provider::OpenAi)
-                .map_err(|_| Problem::BadAddress)
-        }
-    }
 }
 
 #[tauri::command]
@@ -172,6 +150,45 @@ pub async fn open_settings(app: AppHandle, sessions: State<'_, Sessions>) -> Res
     close_popup(app.clone(), sessions).await?;
     windows::open_settings(&app);
     Ok(())
+}
+
+#[tauri::command]
+pub fn load_settings(app: AppHandle, config: State<'_, Config>) -> SettingsView {
+    setup::view(&config, hotkey::works(&app))
+}
+
+#[tauri::command]
+pub async fn test_connection(
+    config: State<'_, Config>,
+    draft: Draft,
+) -> Result<TestResult, UiError> {
+    Ok(setup::check(&config, &draft, GEMINI_BASE).await?)
+}
+
+/// Not async on purpose: this keeps it on the main thread, where hotkeys must change.
+#[tauri::command]
+pub fn save_settings(
+    app: AppHandle,
+    config: State<'_, Config>,
+    draft: Draft,
+) -> Result<(), UiError> {
+    let saved = setup::save(&config, draft, |keys| hotkey::set_hotkey(&app, keys))?;
+    let autostart = app.autolaunch();
+    if autostart.is_enabled().unwrap_or(false) != saved.start_with_windows {
+        let _ = if saved.start_with_windows {
+            autostart.enable()
+        } else {
+            autostart.disable()
+        };
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn open_key_page(app: AppHandle) {
+    let _ = app
+        .opener()
+        .open_url("https://aistudio.google.com/apikey", None::<&str>);
 }
 
 /// Hiding the popup puts the user's app back in front. If Enter were still held

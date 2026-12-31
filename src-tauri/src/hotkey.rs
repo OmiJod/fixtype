@@ -56,6 +56,16 @@ pub fn set_hotkey(app: &AppHandle, text: &str) -> Result<(), HotkeyError> {
     Ok(())
 }
 
+/// False if another program had the hotkey when FixType started.
+pub fn works(app: &AppHandle) -> bool {
+    app.state::<ActiveHotkey>()
+        .0
+        .lock()
+        .unwrap()
+        .current
+        .is_some()
+}
+
 pub fn set_paused(app: &AppHandle, paused: bool) -> Result<(), HotkeyError> {
     let state = app.state::<ActiveHotkey>();
     let mut active = state.0.lock().unwrap();

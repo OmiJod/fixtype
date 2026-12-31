@@ -17,3 +17,29 @@ export interface PopupState {
   session: number;
   error: UiError | null;
 }
+
+export interface Settings {
+  hotkey: string;
+  provider: "gemini" | "other";
+  model: string;
+  other_url: string;
+  start_with_windows: boolean;
+}
+
+export interface SettingsView {
+  settings: Settings;
+  has_gemini_key: boolean;
+  has_other_key: boolean;
+  first_run: boolean;
+  problem: UiError | null;
+}
+
+export interface Draft {
+  settings: Settings;
+  new_key: string | null;
+}
+
+export interface TestResult {
+  models: string[];
+  chosen: string;
+}

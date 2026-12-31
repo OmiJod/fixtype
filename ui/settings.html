@@ -3,7 +3,58 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>FixType</title>
+    <title>FixType Settings</title>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body></body>
+  <body class="settings">
+    <form id="form" novalidate>
+      <h1 id="title">Settings</h1>
+      <p id="problem" class="problem" role="alert" hidden></p>
+
+      <section id="gemini">
+        <h2>Google Gemini</h2>
+        <p>FixType uses your own free key from Google.</p>
+        <button id="get-key" type="button">Get a free key</button>
+        <label for="gemini-key">API key</label>
+        <input id="gemini-key" type="password" autocomplete="off" spellcheck="false" />
+      </section>
+
+      <section id="other" hidden>
+        <h2>Another AI</h2>
+        <p>Works with Ollama and other services that copy OpenAI's API.</p>
+        <label for="address">Address</label>
+        <input id="address" type="url" autocomplete="off" spellcheck="false" />
+        <label for="other-key">API key (optional)</label>
+        <input id="other-key" type="password" autocomplete="off" spellcheck="false" />
+      </section>
+
+      <div class="row">
+        <button id="test" type="button">Test key</button>
+        <button id="switch" type="button" class="link">Use another AI</button>
+      </div>
+      <p id="test-result" class="result" role="status"></p>
+
+      <label for="model">Model</label>
+      <select id="model"></select>
+
+      <aside id="notice" class="note">
+        <h2>Before you start</h2>
+        <ul id="notice-list"></ul>
+        <label class="check" id="consent-row"><input id="consent" type="checkbox" /> I understand</label>
+      </aside>
+
+      <section>
+        <label for="hotkey">Hotkey</label>
+        <input id="hotkey" type="text" readonly aria-describedby="hotkey-help" />
+        <p id="hotkey-help" class="help">Click the box, then press the keys you want.</p>
+        <label class="check"><input id="autostart" type="checkbox" /> Start FixType with Windows</label>
+      </section>
+
+      <div class="row">
+        <button id="save" type="submit" class="primary">Save</button>
+        <p id="save-result" class="result" role="status"></p>
+      </div>
+    </form>
+    <script type="module" src="./settings.ts"></script>
+  </body>
 </html>

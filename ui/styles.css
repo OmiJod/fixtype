@@ -94,3 +94,29 @@ kbd {
   background: var(--raised);
   font: inherit;
 }
+
+/* Settings */
+.settings { padding: 24px; }
+.settings form { display: grid; gap: 16px; max-width: 460px; margin: 0 auto; }
+.settings h1 { font-size: 22px; line-height: 1.2; }
+.settings h2 { font-size: 15px; }
+.settings section { display: grid; gap: 6px; justify-items: start; }
+.settings label { font-weight: 600; }
+.settings label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.settings input:not([type="checkbox"]), .settings select {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--raised);
+}
+.settings input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--squiggle); }
+.settings label[for="model"] { margin-bottom: -10px; }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.link { border-color: transparent; background: none; text-decoration: underline; }
+.result:empty { display: none; }
+.help { color: var(--soft); }
+.problem { padding: 10px 12px; border: 1px solid var(--squiggle); border-radius: 8px; }
+.note { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
+.note ul { padding-left: 18px; display: grid; gap: 4px; }

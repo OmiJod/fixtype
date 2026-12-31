@@ -4,6 +4,7 @@ mod message;
 mod secret;
 mod session;
 mod settings;
+mod setup;
 mod windows;
 
 use hotkey::ActiveHotkey;
@@ -53,6 +54,10 @@ pub fn run() {
             commands::fit_popup,
             commands::close_popup,
             commands::open_settings,
+            commands::load_settings,
+            commands::test_connection,
+            commands::save_settings,
+            commands::open_key_page,
         ])
         .setup(|app| {
             start(app)?;
@@ -108,7 +113,8 @@ fn start(app: &App) -> tauri::Result<()> {
         })
         .build(app)?;
 
-    if hotkey::set_hotkey(app.handle(), &hotkey).is_err() {
+    let hotkey_failed = hotkey::set_hotkey(app.handle(), &hotkey).is_err();
+    if hotkey_failed || !setup::is_set_up(&app.state::<Config>()) {
         windows::open_settings(app.handle());
     }
     Ok(())

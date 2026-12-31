@@ -26,6 +26,10 @@ pub enum Problem {
     BadAddress,
     ClipboardBusy,
     OldPopup,
+    HotkeyTaken,
+    HotkeyInvalid,
+    NotTested,
+    SaveFailed,
 }
 
 impl From<Problem> for UiError {
@@ -72,6 +76,16 @@ impl From<Problem> for UiError {
                 Settings,
             ),
             Problem::OldPopup => ("This popup is out of date. Press the hotkey again.", None),
+            Problem::HotkeyTaken => (
+                "Another program already uses this hotkey. Choose a different one.",
+                None,
+            ),
+            Problem::HotkeyInvalid => (
+                "Use Ctrl or Alt with another key, such as Ctrl+Alt+R.",
+                None,
+            ),
+            Problem::NotTested => ("Test the connection first, then save.", None),
+            Problem::SaveFailed => ("Couldn't save your settings. Try again.", None),
         };
         Self {
             message: message.into(),

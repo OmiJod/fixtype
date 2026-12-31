@@ -977,8 +977,10 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tempfile",
+ "tokio",
  "tokio-util",
  "windows 0.101.0",
+ "wiremock",
 ]
 
 [[package]]

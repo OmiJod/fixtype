@@ -8,6 +8,10 @@ fn main() {
         "fit_popup",
         "close_popup",
         "open_settings",
+        "load_settings",
+        "test_connection",
+        "save_settings",
+        "open_key_page",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))
         .expect("the Tauri build step failed");
